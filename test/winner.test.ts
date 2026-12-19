@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { hasWon, playerStatus } from '../src/pages/room/statusText.ts';
+import { playerStatus, prizeOf } from '../src/pages/room/statusText.ts';
 import type { PlayerView, RoomMessage } from '../src/shared/protocol.ts';
 import { client, isRoom } from './client.ts';
 
@@ -20,23 +20,28 @@ const seenBy = (me: number, players: PlayerView[], state: RoomMessage['state'] =
   players,
 });
 
-test('заставка победителя только у первого места, даже если ники одинаковые', () => {
-  const players = [player(2, 2, 0.5), player(3, 1, 1), player(4, 0, 0)];
+test('заставка у первых трёх мест, у каждого своя', () => {
+  const players = [player(2, 2, 0.8), player(3, 1, 1), player(4, 4, 0.5), player(5, 3, 0.6), player(6, 0, 0)];
   assert.deepEqual(
-    [1, 2, 3, 4].map((me) => hasWon(seenBy(me, players))),
-    [false, false, true, false],
+    players.map((p) => prizeOf(p)?.medal),
+    ['silver', 'gold', undefined, 'bronze', undefined],
   );
-  assert.equal(playerStatus(seenBy(2, players), players[0]), 'Твоё место: 2');
-  assert.equal(hasWon(seenBy(3, players, 'racing')), true);
+  assert.deepEqual(
+    players.map((p) => playerStatus(seenBy(p.n, players), p)),
+    ['Второе место!', 'Ты громче всех!', 'Твоё место: 4', 'Третье место!', 'Ты в следующем забеге'],
+  );
+  assert.equal(playerStatus(seenBy(3, players, 'racing'), players[1]), 'Ты громче всех!');
 });
 
-test('без крика победителя нет', () => {
-  const players = [player(2, 1, 0), player(3, 2, 0)];
-  assert.equal(hasWon(seenBy(2, players)), false);
-  assert.equal(playerStatus(seenBy(2, players), players[0]), 'Никто не крикнул');
+test('кто не кричал, заставку не получает', () => {
+  const silent = [player(2, 1, 0), player(3, 2, 0)];
+  assert.deepEqual(silent.map(prizeOf), [undefined, undefined]);
+  assert.equal(playerStatus(seenBy(2, silent), silent[0]), 'Никто не крикнул');
+  const players = [player(2, 1, 1), player(3, 2, 0)];
+  assert.equal(playerStatus(seenBy(3, players), players[1]), 'Твоё место: 2');
 });
 
-test('при одновременном финише заставка только на одном телефоне', { timeout: 20_000 }, async () => {
+test('при одновременном финише каждая заставка только на одном телефоне', { timeout: 20_000 }, async () => {
   const [host, ...phones] = await Promise.all(Array.from({ length: 6 }, () => client('Аня')));
   assert.ok(host);
   host.send({ t: 'create' });
@@ -53,5 +58,6 @@ test('при одновременном финише заставка тольк
     results.map((room) => room.players.filter((p) => p.pos === 1).length),
     phones.map(() => phones.length),
   );
-  assert.equal(results.filter(hasWon).length, 1);
+  const medals = results.map((room) => prizeOf(room.players.find((p) => p.n === room.me))?.medal);
+  assert.deepEqual(medals.toSorted(), ['bronze', 'gold', 'silver', undefined, undefined]);
 });

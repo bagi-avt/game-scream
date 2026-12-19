@@ -3,7 +3,7 @@ import type { ClientMessage, RoomMessage } from '@/shared/protocol';
 import { buttonStyle } from '@/shared/styles/components';
 
 import { MicPanel } from './MicPanel';
-import { hasWon, playerStatus } from './statusText';
+import { playerStatus, prizeOf } from './statusText';
 import {
   headerStyle,
   hiddenStyle,
@@ -25,15 +25,15 @@ interface PlayerScreenProps {
 
 export function PlayerScreen({ room, send, onLeave }: PlayerScreenProps) {
   const mine = room.players.find((p) => p.n === room.me);
-  const won = hasWon(room);
+  const prize = prizeOf(mine);
 
-  useWakeLock(won);
+  useWakeLock(!!prize);
 
   return (
     <>
-      {won && <div css={raysStyle} aria-hidden="true" />}
+      {prize && <div css={raysStyle(prize.medal)} aria-hidden="true" />}
 
-      <header css={[headerStyle, won && winnerHeaderStyle]}>
+      <header css={[headerStyle, prize && winnerHeaderStyle]}>
         <button css={buttonStyle} onClick={onLeave}>
           Выйти
         </button>
@@ -41,15 +41,15 @@ export function PlayerScreen({ room, send, onLeave }: PlayerScreenProps) {
       </header>
 
       <div css={playerBodyStyle}>
-        {won && (
+        {prize && (
           <span css={trophyStyle} aria-hidden="true">
-            🏆
+            {prize.icon}
           </span>
         )}
-        <p css={[playerStatusStyle, won && winnerStatusStyle]} role="status">
+        <p css={[playerStatusStyle, prize && winnerStatusStyle]} role="status">
           {playerStatus(room, mine)}
         </p>
-        <div css={won && hiddenStyle}>
+        <div css={prize && hiddenStyle}>
           <MicPanel room={room} racing={getRoomStateRules(room.state).racing} send={send} />
         </div>
       </div>

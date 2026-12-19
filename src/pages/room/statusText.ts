@@ -3,11 +3,25 @@ import type { PlayerView, RoomMessage } from '@/shared/protocol';
 const NO_PLAYERS = 'Ждём игроков. Позови друзей';
 const COUNTDOWN = 'Набери воздуха';
 const SILENCE = 'Никто не крикнул';
-const WON = 'Ты громче всех!';
+
+export type Medal = 'gold' | 'silver' | 'bronze';
+
+interface Prize {
+  medal: Medal;
+  icon: string;
+  text: string;
+}
+
+const PRIZES: Prize[] = [
+  { medal: 'gold', icon: '🏆', text: 'Ты громче всех!' },
+  { medal: 'silver', icon: '🥈', text: 'Второе место!' },
+  { medal: 'bronze', icon: '🥉', text: 'Третье место!' },
+];
+
+export const prizeOf = (player: PlayerView | undefined): Prize | undefined =>
+  player?.pos ? PRIZES[player.place - 1] : undefined;
 
 const winnerOf = ({ players }: RoomMessage) => players.find((p) => p.place === 1 && p.pos > 0);
-
-export const hasWon = (room: RoomMessage): boolean => winnerOf(room)?.n === room.me;
 
 function hostResult(room: RoomMessage) {
   if (!room.players.length) return NO_PLAYERS;
@@ -30,7 +44,8 @@ export function hostStatus(room: RoomMessage): string {
 }
 
 export function playerStatus(room: RoomMessage, mine: PlayerView | undefined): string {
-  if (hasWon(room)) return WON;
+  const prize = prizeOf(mine);
+  if (prize) return prize.text;
   return {
     waiting: `Старт даёт ${room.title}`,
     countdown: COUNTDOWN,
