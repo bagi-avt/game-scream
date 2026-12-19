@@ -1,33 +1,38 @@
 import type { PlayerView, RoomMessage } from '@/shared/protocol';
 
 const NO_PLAYERS = 'Ждём игроков. Позови друзей';
+const COUNTDOWN = 'Набери воздуха';
+const SILENCE = 'Никто не крикнул';
 
-function waitingText({ players, min, me, host, title }: RoomMessage) {
-  if (players.length < min) return NO_PLAYERS;
-  if (host === me) return 'Все на месте? Запускай';
-  return `Старт даёт ${title}`;
+const winnerOf = ({ players }: RoomMessage) => players.find((p) => p.place === 1 && p.pos > 0);
+
+function hostResult(room: RoomMessage) {
+  if (!room.players.length) return NO_PLAYERS;
+  const winner = winnerOf(room);
+  return winner ? `Громче всех ${winner.nick}!` : SILENCE;
 }
 
-function racingText({ me, host }: RoomMessage, mine: PlayerView | undefined) {
-  if (host === me) return 'Кричите и не останавливайтесь!';
-  return mine?.place ? `Финиш! Твоё место: ${mine.place}` : 'Кричи и не останавливайся!';
+function playerResult(room: RoomMessage, mine: PlayerView | undefined) {
+  const winner = winnerOf(room);
+  if (!winner) return SILENCE;
+  if (winner === mine) return 'Ты громче всех!';
+  return mine?.place ? `Твоё место: ${mine.place}` : 'Ты в следующем забеге';
 }
 
-function resultText({ players, me, host }: RoomMessage, mine: PlayerView | undefined) {
-  if (!players.length) return NO_PLAYERS;
-  const winner = players.find((p) => p.place === 1 && p.pos > 0);
-  if (!winner) return 'Никто не крикнул';
-  if (winner.n === me) return 'Ты громче всех!';
-  if (host === me) return `Громче всех ${winner.nick}!`;
-  return `Громче всех ${winner.nick}. ${mine?.place ? `Твоё место: ${mine.place}` : 'Ты в следующем забеге'}`;
-}
-
-export function statusText(room: RoomMessage): string {
-  const mine = room.players.find((p) => p.n === room.me);
+export function hostStatus(room: RoomMessage): string {
   return {
-    waiting: waitingText(room),
-    countdown: 'Набери воздуха',
-    racing: racingText(room, mine),
-    finished: resultText(room, mine),
+    waiting: room.players.length < room.min ? NO_PLAYERS : 'Все на месте? Запускай',
+    countdown: COUNTDOWN,
+    racing: 'Кричите и не останавливайтесь!',
+    finished: hostResult(room),
+  }[room.state];
+}
+
+export function playerStatus(room: RoomMessage, mine: PlayerView | undefined): string {
+  return {
+    waiting: `Старт даёт ${room.title}`,
+    countdown: COUNTDOWN,
+    racing: mine?.place ? `Финиш! Твоё место: ${mine.place}` : 'Кричи и не останавливайся!',
+    finished: playerResult(room, mine),
   }[room.state];
 }

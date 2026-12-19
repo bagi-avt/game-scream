@@ -4,7 +4,7 @@ import { border, colors } from '@/shared/styles/global';
 
 const thumbStyle = css`
   width: var(--thumb);
-  height: 2.75rem;
+  height: var(--meter, 2.75rem);
   border: solid ${colors.ink};
   border-width: 0 3px;
   border-radius: 0;
@@ -19,7 +19,7 @@ export const micPanelStyle = css`
 export const meterStyle = css`
   --thumb: 0.75rem;
   position: relative;
-  height: 2.75rem;
+  height: var(--meter, 2.75rem);
   border: ${border};
   border-radius: 0.5rem;
   background: ${colors.sheet};

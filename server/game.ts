@@ -212,7 +212,7 @@ export function attachGame(server: Server, speed = 1): void {
         p.place ? 0 : round(p.level),
       ]),
     } satisfies ServerMessage);
-    for (const p of room.members) send(p.ws, msg);
+    send(hostOf(room)?.ws ?? null, msg);
 
     if (over || finished.length === running.length) setState(room, "finished");
     else if (finished.length) {

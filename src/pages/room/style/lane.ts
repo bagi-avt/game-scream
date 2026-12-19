@@ -14,10 +14,6 @@ export const laneStyle = css`
   }
 `;
 
-export const mineLaneStyle = css`
-  color: ${colors.red};
-`;
-
 export const looseLaneStyle = css`
   @media (max-width: 40rem) {
     grid-template: auto 1fr / 1fr auto;
@@ -32,10 +28,6 @@ export const nameStyle = css`
   line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-export const mineNameStyle = css`
-  font-weight: 900;
 `;
 
 export const mutedNameStyle = css`

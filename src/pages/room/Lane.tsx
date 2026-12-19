@@ -9,8 +9,6 @@ import {
   looseLaneStyle,
   loosePlaceStyle,
   looseRunStyle,
-  mineLaneStyle,
-  mineNameStyle,
   mouthStyle,
   mutedNameStyle,
   nameStyle,
@@ -23,16 +21,15 @@ import {
 interface LaneProps {
   player: PlayerView;
   run: Run | undefined;
-  mine: boolean;
   crowded: boolean;
 }
 
-export function Lane({ player, run, mine, crowded }: LaneProps) {
+export function Lane({ player, run, crowded }: LaneProps) {
   const lane = useCssVars<HTMLLIElement>({ '--pos': run?.pos ?? 0, '--level': run?.level ?? 0 });
 
   return (
-    <li ref={lane} css={[laneStyle, mine && mineLaneStyle, !crowded && looseLaneStyle]}>
-      <span css={[nameStyle, mine && mineNameStyle, !player.mic && mutedNameStyle]}>
+    <li ref={lane} css={[laneStyle, !crowded && looseLaneStyle]}>
+      <span css={[nameStyle, !player.mic && mutedNameStyle]}>
         {player.mic ? player.nick : `🔇 ${player.nick}`}
       </span>
       <span css={[placeStyle, !crowded && loosePlaceStyle]}>{player.place || null}</span>
