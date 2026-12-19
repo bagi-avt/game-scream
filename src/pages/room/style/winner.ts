@@ -47,7 +47,7 @@ export const winnerHeaderStyle = css`
 `;
 
 export const trophyStyle = css`
-  font-size: min(50vw, 35dvh);
+  font-size: min(50vw, 100dvh - 16rem);
   line-height: 1;
   animation: ${pulse} 1.2s ease-in-out infinite;
 
