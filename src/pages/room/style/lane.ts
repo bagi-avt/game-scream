@@ -72,11 +72,23 @@ export const pathStyle = css`
   margin-right: var(--face);
 `;
 
-export const trailStyle = css`
+export const graphStyle = css`
   display: block;
   width: 100%;
   height: 100%;
+`;
+
+export const graphAreaStyle = css`
   fill: currentColor;
+  opacity: 0.25;
+`;
+
+export const graphLineStyle = css`
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 `;
 
 export const faceStyle = css`

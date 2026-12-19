@@ -1,6 +1,6 @@
 import type { RoomMessage, RoomsMessage, ServerMessage } from '@/shared/protocol';
 
-export const CELLS = 16;
+export const CELLS = 100;
 
 export interface Run {
   pos: number;
@@ -36,7 +36,7 @@ export const initialState: GameState = {
 const moveRun = (run: Run | undefined, pos: number, level: number): Run => {
   const marks = run?.marks ?? [];
   const missing = Math.floor(pos * CELLS) - marks.length;
-  const height = 0.35 + 0.65 * (level || 0.5);
+  const height = level ? 0.05 + 0.9 * level : (marks.at(-1) ?? 0.5);
   return { pos, level, marks: missing > 0 ? [...marks, ...Array<number>(missing).fill(height)] : marks };
 };
 
