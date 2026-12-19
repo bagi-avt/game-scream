@@ -26,6 +26,9 @@ export function LobbyPage({ nick, lobby, onRename, onCreate }: LobbyPageProps) {
       <button css={primaryButtonStyle} disabled={!lobby} onClick={onCreate}>
         Создать сессию
       </button>
+      <p>
+        Создатель не кричит: его экран показывает забег и даёт старт. Чтобы играть, войди в сессию с другого устройства.
+      </p>
       <h2 css={subtitleStyle}>Открытые сессии</h2>
       {!lobby && <p>Подключаемся к серверу…</p>}
       {lobby?.rooms.length === 0 && <p>Пока никто не кричит. Создай сессию и позови остальных.</p>}

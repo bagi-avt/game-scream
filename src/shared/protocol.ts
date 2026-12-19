@@ -1,3 +1,5 @@
+export const SCREAM_DB = { min: -50, max: -5, initial: -26 };
+
 export type RoomState = 'waiting' | 'countdown' | 'racing' | 'finished';
 
 export interface RoomSummary {
@@ -24,11 +26,13 @@ export interface RoomsMessage {
 export interface RoomMessage {
   t: 'room';
   id: string;
+  title: string;
   state: RoomState;
   host: number;
   me: number;
   left: number;
   min: number;
+  threshold: number;
   players: PlayerView[];
 }
 
@@ -49,5 +53,6 @@ export type ClientMessage =
   | { t: 'create'; nick: string; token: string }
   | { t: 'join'; id: string; nick: string; token: string }
   | { t: 'start' }
+  | { t: 'threshold'; v: number }
   | { t: 'mic'; on: boolean }
   | { t: 'level'; v: number };

@@ -2,26 +2,26 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { ErrorMessage, ServerMessage } from '../src/shared/protocol.ts';
-import { client, isRoom } from './client.ts';
+import { client, isRoom, isRooms } from './client.ts';
 
 const isError = (msg: ServerMessage): msg is ErrorMessage => msg.t === 'error';
 
-test('в сессии не больше 50 игроков, уход создателя передаёт старт', { timeout: 10_000 }, async () => {
-  const [host, second, late, ...rest] = await Promise.all([
+test('в сессии не больше 50 игроков без создателя, его уход закрывает сессию', { timeout: 10_000 }, async () => {
+  const [host, late, ...players] = await Promise.all([
     client('создатель'),
-    client('второй'),
     client('опоздавший'),
-    ...Array.from({ length: 48 }, (_, i) => client(`игрок ${i}`)),
+    ...Array.from({ length: 50 }, (_, i) => client(`игрок ${i}`)),
   ]);
   host.send({ t: 'create' });
-  const { id, me } = await host.until(isRoom);
-  for (const player of [second, ...rest]) player.send({ t: 'join', id });
+  const { id } = await host.until(isRoom);
+  for (const player of players) player.send({ t: 'join', id });
   await host.until(isRoom, (m) => m.players.length === 50);
 
   late.send({ t: 'join', id });
-  await late.until(isError);
+  await late.until(isError, (m) => m.text.includes('50'));
 
   host.send({ t: 'lobby' });
-  const after = await second.until(isRoom, (m) => m.host !== me);
-  assert.equal(after.players.length, 49);
+  await Promise.all(players.map((player) => player.until(isError, (m) => m.text === 'Создатель закрыл сессию')));
+  const { rooms } = await host.until(isRooms);
+  assert.deepEqual(rooms, []);
 });

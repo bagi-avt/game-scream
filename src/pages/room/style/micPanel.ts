@@ -61,6 +61,13 @@ export const thresholdStyle = css`
   }
 `;
 
+export const thresholdMarkStyle = css`
+  ${thumbStyle};
+  position: absolute;
+  top: 0;
+  left: calc((100% - var(--thumb)) * var(--threshold, 0));
+`;
+
 export const meterHintStyle = css`
   font-size: 1.125rem;
   line-height: 1.2;

@@ -17,6 +17,7 @@ import {
   statusTextStyle,
   trackStyle,
 } from './style';
+import { ThresholdPanel } from './ThresholdPanel';
 import { useWakeLock } from './useWakeLock';
 
 const CROWD = 10;
@@ -32,6 +33,7 @@ interface RoomPageProps {
 export function RoomPage({ room, runs, deadline, send, notify }: RoomPageProps) {
   const { players, me, host, state, min } = room;
   const rules = getRoomStateRules(state);
+  const hosting = host === me;
   const crowded = players.length > CROWD;
   const rank = (p: PlayerView) => (rules.ranked ? p.place || players.length + 1 : Number(p.n !== me));
   const lanes = players.toSorted((a, b) => rank(a) - rank(b) || a.n - b.n);
@@ -65,24 +67,30 @@ export function RoomPage({ room, runs, deadline, send, notify }: RoomPageProps) 
         </button>
       </header>
 
-      <MicPanel room={room} racing={rules.racing} send={send} />
+      {hosting ? (
+        <ThresholdPanel room={room} send={send} />
+      ) : (
+        <MicPanel room={room} racing={rules.racing} send={send} />
+      )}
 
       <section css={statusStyle}>
         <p css={statusTextStyle} role="status">
           {statusText(room)}
         </p>
-        {rules.canStart && host === me && (
+        {rules.canStart && hosting && (
           <button css={startStyle} disabled={players.length < min} onClick={() => send({ t: 'start' })}>
             {rules.ranked ? 'Ещё раз' : 'Старт'}
           </button>
         )}
       </section>
 
-      <ol css={[trackStyle(players.length), crowded ? crowdedTrackStyle(players.length) : looseTrackStyle]}>
-        {lanes.map((player) => (
-          <Lane key={player.n} player={player} run={runs[player.n]} mine={player.n === me} crowded={crowded} />
-        ))}
-      </ol>
+      {players.length > 0 && (
+        <ol css={[trackStyle(players.length), crowded ? crowdedTrackStyle(players.length) : looseTrackStyle]}>
+          {lanes.map((player) => (
+            <Lane key={player.n} player={player} run={runs[player.n]} mine={player.n === me} crowded={crowded} />
+          ))}
+        </ol>
+      )}
 
       {rules.counting && <Countdown deadline={deadline} />}
     </main>

@@ -33,6 +33,7 @@ export async function client(nick: string) {
 
   return {
     raw: (data: string) => ws.send(data),
+    close: () => ws.close(),
     send: (msg: object) => ws.send(JSON.stringify({ nick, token: nick, ...msg })),
     until: <T extends ServerMessage>(is: (msg: ServerMessage) => msg is T, test: (msg: T) => unknown = () => true) =>
       new Promise<T>((resolve) => {
