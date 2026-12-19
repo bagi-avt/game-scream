@@ -1,6 +1,6 @@
 import type { PlayerView, RoomMessage } from '@/shared/protocol';
 
-const NO_PLAYERS = 'Ждём игроков. Отправь ссылку друзьям';
+const NO_PLAYERS = 'Ждём игроков. Позови друзей';
 
 function waitingText({ players, min, me, host, title }: RoomMessage) {
   if (players.length < min) return NO_PLAYERS;

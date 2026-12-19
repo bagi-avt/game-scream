@@ -5,6 +5,7 @@ import { buttonStyle } from '@/shared/styles/components';
 import { screenStyle } from '@/shared/styles/global';
 
 import { Countdown } from './Countdown';
+import { Invite } from './Invite';
 import { Lane } from './Lane';
 import { MicPanel } from './MicPanel';
 import { statusText } from './statusText';
@@ -44,17 +45,6 @@ export function RoomPage({ room, runs, deadline, send, notify }: RoomPageProps) 
     location.hash = '';
   };
 
-  const share = async () => {
-    try {
-      if (navigator.share) return await navigator.share({ title: document.title, url: location.href });
-      await navigator.clipboard.writeText(location.href);
-      notify('Ссылка скопирована');
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-      notify('Скопируй адрес страницы и отправь друзьям');
-    }
-  };
-
   return (
     <main css={screenStyle}>
       <header css={headerStyle}>
@@ -62,9 +52,7 @@ export function RoomPage({ room, runs, deadline, send, notify }: RoomPageProps) 
           Выйти
         </button>
         <b>Игроков: {players.length}</b>
-        <button css={buttonStyle} onClick={share}>
-          Позвать друзей
-        </button>
+        <Invite notify={notify} />
       </header>
 
       {hosting ? (
