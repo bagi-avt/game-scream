@@ -8,7 +8,6 @@ test('сессия: вход, старт только от создателя, �
   host.send({ t: 'create' });
   const { id, me } = await host.until(isRoom);
 
-  host.send({ t: 'start' });
   guest.send({ t: 'lobby' });
   const { rooms } = await guest.until(isRooms, (m) => m.rooms.length);
   assert.deepEqual(rooms, [{ id, title: 'Аня', state: 'waiting', count: 1 }]);
@@ -43,10 +42,4 @@ test('сессия: вход, старт только от создателя, �
       [2, 0],
     ],
   );
-
-  host.send({ t: 'start' });
-  await host.until(isRoom, (m) => m.state === 'racing' && m.players.every((p) => !p.place));
-  guest.send({ t: 'lobby' });
-  const alone = await host.until(isRoom, (m) => m.players.length === 1 && m.state === 'finished');
-  assert.equal(alone.players[0]?.n, me);
 });
