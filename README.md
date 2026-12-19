@@ -37,7 +37,9 @@ npx cloudflared tunnel --url http://localhost:3000
 
 ### Игровой сервер
 
-Подойдёт любой хостинг с Node.js и WebSocket:
+Для [Render](https://render.com) конфиг уже есть в `render.yaml`: в панели выбери New → Blueprint и укажи этот репозиторий. На бесплатном тарифе сервер засыпает после 15 минут без игроков и просыпается около минуты.
+
+Подойдёт и любой другой хостинг с Node.js и WebSocket:
 
 - сборка: `npm ci --include=dev && npm run build`;
 - запуск: `node server/index.ts`, порт берётся из переменной `PORT`.
