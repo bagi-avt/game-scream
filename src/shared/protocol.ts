@@ -12,6 +12,7 @@ export interface RoomSummary {
 export interface PlayerView {
   n: number;
   nick: string;
+  color: number;
   mic: boolean;
   pos: number;
   place: number;

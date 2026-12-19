@@ -48,7 +48,6 @@ export const raysStyle = (medal: Medal) => css`
 
 export const winnerHeaderStyle = css`
   padding: 0.5rem;
-  padding-right: 1rem;
   border: ${border};
   border-radius: 0.75rem;
   background: ${colors.hazard};

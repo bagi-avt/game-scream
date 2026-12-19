@@ -5,7 +5,7 @@ import { playerStatus, prizeOf } from '../src/pages/room/statusText.ts';
 import type { PlayerView, RoomMessage } from '../src/shared/protocol.ts';
 import { client, isRoom } from './client.ts';
 
-const player = (n: number, place: number, pos: number): PlayerView => ({ n, nick: 'Аня', mic: true, pos, place });
+const player = (n: number, place: number, pos: number): PlayerView => ({ n, nick: 'Аня', color: n, mic: true, pos, place });
 
 const seenBy = (me: number, players: PlayerView[], state: RoomMessage['state'] = 'finished'): RoomMessage => ({
   t: 'room',

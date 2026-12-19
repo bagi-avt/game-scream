@@ -37,7 +37,7 @@ export function PlayerScreen({ room, send, onLeave }: PlayerScreenProps) {
         <button css={buttonStyle} onClick={onLeave}>
           Выйти
         </button>
-        <b css={playerNickStyle}>{mine?.nick}</b>
+        {mine && <b css={playerNickStyle(mine.color)}>{mine.nick}</b>}
       </header>
 
       <div css={playerBodyStyle}>

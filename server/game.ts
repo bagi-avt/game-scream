@@ -27,6 +27,7 @@ const PING_MS = 15_000;
 interface Player extends Runner {
   n: number;
   nick: string;
+  color: number;
   token: string;
   room: Room;
   ws: Socket | null;
@@ -85,6 +86,13 @@ const uniqueNick = (room: Room, nick: string) => {
   return result;
 };
 
+const freeColor = (room: Room) => {
+  const taken = new Set(playersOf(room).map((p) => p.color));
+  let color = 0;
+  while (taken.has(color)) color++;
+  return color;
+};
+
 export function attachGame(server: Server, speed = 1): void {
   const wss = new WebSocketServer<typeof Socket>({
     noServer: true,
@@ -120,9 +128,10 @@ export function attachGame(server: Server, speed = 1): void {
       left: Math.max(0, room.until - performance.now()),
       min: MIN_PLAYERS,
       threshold: room.threshold,
-      players: playersOf(room).map(({ n, nick, mic, pos, place }) => ({
+      players: playersOf(room).map(({ n, nick, color, mic, pos, place }) => ({
         n,
         nick,
+        color,
         mic,
         pos: round(Math.min(1, pos)),
         place,
@@ -171,6 +180,7 @@ export function attachGame(server: Server, speed = 1): void {
       player = {
         n: nextNumber++,
         nick: uniqueNick(room, nick),
+        color: freeColor(room),
         token,
         room,
         ws,

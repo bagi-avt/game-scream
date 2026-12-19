@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 
-import { colors } from '@/shared/styles/global';
+import { colors, playerColors } from '@/shared/styles/global';
 
 export const laneStyle = css`
   display: grid;
@@ -12,6 +12,10 @@ export const laneStyle = css`
   li + & {
     border-top: 1px solid ${colors.shade};
   }
+`;
+
+export const laneColorStyle = (color: number) => css`
+  color: ${playerColors[color]};
 `;
 
 export const looseLaneStyle = css`

@@ -5,6 +5,7 @@ import { Scream } from '@/shared/ui/Scream';
 
 import {
   faceStyle,
+  laneColorStyle,
   laneStyle,
   looseLaneStyle,
   loosePlaceStyle,
@@ -28,7 +29,7 @@ export function Lane({ player, run, crowded }: LaneProps) {
   const lane = useCssVars<HTMLLIElement>({ '--pos': run?.pos ?? 0, '--level': run?.level ?? 0 });
 
   return (
-    <li ref={lane} css={[laneStyle, !crowded && looseLaneStyle]}>
+    <li ref={lane} css={[laneStyle, laneColorStyle(player.color), !crowded && looseLaneStyle]}>
       <span css={[nameStyle, !player.mic && mutedNameStyle]}>
         {player.mic ? player.nick : `🔇 ${player.nick}`}
       </span>
